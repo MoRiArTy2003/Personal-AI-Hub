@@ -1,0 +1,38 @@
+name: Personal AI Hub CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Verify Python
+        run: python --version
+
+      - name: Validate repository
+        run: |
+          git ls-files --error-unmatch README.md .gitignore
+          git check-ignore -q backend/.venv/example
+          git check-ignore -q .env
+          git check-ignore -q storage/example.jpg
+          git check-ignore -q backups/example.db
+          echo "Repository validation passed"
